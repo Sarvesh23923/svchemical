@@ -1,0 +1,271 @@
+@import "tailwindcss";
+
+/* ---------- Brand tokens (from logo + brochure) ---------- */
+@theme {
+  --breakpoint-lg: 61.875rem; /* 990px: the hero goes side by side from here */
+  --breakpoint-3xl: 112.5rem; /* 1800px: wide monitors get a wider stage */
+  --color-ink: #0b2a4a;
+  --color-ink-soft: #34506d;
+  --color-ground: #eef4f3;
+  --color-paper: #fbfdfc;
+  --color-teal: #12998a;
+  --color-teal-deep: #0b6f65;
+  --color-teal-light: #3bb5a5;
+  --color-teal-mist: #cfe9e4;
+  --color-band-text: #b9d6d1;
+
+  /* sample materials: colour lives only in the samples */
+  --color-pce: #e2c35a;
+  --color-pce-shine: #f3e3a2;
+  --color-grout: #a3aeaa;
+  --color-grout-deep: #8a9692;
+
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-logo: var(--font-montserrat), var(--font-archivo), sans-serif;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ---------- Base ---------- */
+@layer base {
+  html {
+    background: var(--color-ground);
+    color: var(--color-ink);
+    -webkit-text-size-adjust: 100%;
+    scrollbar-color: var(--color-ink-soft) var(--color-ground);
+    caret-color: var(--color-teal);
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-optical-sizing: auto;
+  }
+
+  ::selection {
+    background: var(--color-teal-mist);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-teal-deep);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  a {
+    text-underline-offset: 0.22em;
+    text-decoration-thickness: 1px;
+  }
+}
+
+/* ---------- Reveal guard ----------
+   Elements marked data-reveal hide only once JS is confirmed (the html.js
+   class is set by an inline script), so the page stays readable without JS.
+   The fallback animation shows them again if hydration never arrives. */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-reveal] {
+    visibility: hidden;
+    animation: reveal-fallback 0s 3s forwards;
+  }
+}
+
+@keyframes reveal-fallback {
+  to {
+    visibility: visible;
+  }
+}
+
+/* ---------- Trial bench ---------- */
+.vessel {
+  --line: color-mix(in oklab, var(--color-ink) 62%, var(--color-ground));
+  --ghost: color-mix(in oklab, var(--color-ink) 8%, transparent);
+  cursor: pointer;
+}
+
+.vessel .ln {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke 400ms var(--ease-out-expo);
+}
+
+/* vessels are solid objects: nothing on the wall shows through them */
+.vessel .glass {
+  fill: var(--glass, var(--color-paper));
+}
+
+/* cast concrete specimens */
+.vessel .solid {
+  fill: #e2e8e6;
+}
+
+.vessel .shine {
+  fill: #fff;
+  opacity: 0.8;
+}
+
+.vessel .shine-line {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+
+.vessel .hatch-fill {
+  transition: opacity 400ms var(--ease-out-expo);
+  opacity: 0.6;
+}
+
+.vessel .mat {
+  fill: var(--ghost);
+  transition: fill 500ms var(--ease-out-expo);
+}
+
+/* at rest, materials show their real colour, muted; the lit sample goes to full strength */
+.vessel .mat-pce { fill: color-mix(in oklab, var(--color-pce) 42%, var(--color-paper)); }
+.vessel .mat-pce-shine { fill: color-mix(in oklab, var(--color-pce-shine) 40%, var(--color-paper)); }
+.vessel .mat-teal { fill: color-mix(in oklab, var(--color-teal) 34%, var(--color-paper)); }
+.vessel .mat-drop { fill: color-mix(in oklab, var(--color-teal-light) 38%, var(--color-paper)); }
+.vessel .mat-grout { fill: color-mix(in oklab, var(--color-grout) 55%, var(--color-paper)); }
+.vessel .mat-grout-deep { fill: color-mix(in oklab, var(--color-grout-deep) 55%, var(--color-paper)); }
+
+.vessel .tick {
+  stroke: var(--line);
+  stroke-width: 1.1;
+}
+
+.vessel .scale-num {
+  fill: color-mix(in oklab, var(--color-ink) 50%, transparent);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.02em;
+}
+
+.vessel:hover {
+  --line: color-mix(in oklab, var(--color-ink) 82%, var(--color-ground));
+}
+
+.vessel[data-lit="true"] {
+  --line: var(--color-ink);
+}
+
+.vessel[data-lit="true"] .hatch-fill {
+  opacity: 1;
+}
+
+.vessel[data-lit="true"] .mat-pce { fill: var(--color-pce); }
+.vessel[data-lit="true"] .mat-pce-shine { fill: var(--color-pce-shine); }
+.vessel[data-lit="true"] .mat-teal { fill: var(--color-teal); }
+.vessel[data-lit="true"] .mat-drop { fill: var(--color-teal-light); }
+.vessel[data-lit="true"] .mat-grout { fill: var(--color-grout); }
+.vessel[data-lit="true"] .mat-grout-deep { fill: var(--color-grout-deep); }
+
+.vessel .resin-line {
+  stroke: transparent;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.vessel[data-lit="true"] .resin-line {
+  stroke: var(--color-teal-light);
+}
+
+/* the bench top: a lighter front lip over deep epoxy navy */
+.bench-top {
+  background:
+    linear-gradient(180deg, #1b4268 0, #133758 6px, var(--color-ink) 6px, #082442 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14);
+}
+
+/* Without JS the counter columns sit on their digit. */
+html:not(.js) [data-col] {
+  transform: translateY(calc(var(--d) * -10%));
+}
+
+/* ---------- Hero backdrop: the lab wall ---------- */
+.hero-daylight {
+  background:
+    /* window light from the upper right */
+    radial-gradient(70% 60% at 82% 8%, color-mix(in oklab, var(--color-teal-mist) 85%, white) 0%, transparent 70%),
+    /* a whisper of warmth low on the left, so the wall is not one flat tone */
+    radial-gradient(55% 50% at 0% 100%, color-mix(in oklab, var(--color-pce-shine) 22%, transparent) 0%, transparent 70%),
+    linear-gradient(180deg, #f5f9f8 0%, var(--color-ground) 55%, #e9f1ef 100%);
+}
+
+/* drawing-sheet grid: 24px cells, a heavier rule every 5th line */
+.hero-grid {
+  --minor: color-mix(in oklab, var(--color-teal) 5%, transparent);
+  --major: color-mix(in oklab, var(--color-teal) 10%, transparent);
+  background-image:
+    linear-gradient(var(--major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--major) 1px, transparent 1px),
+    linear-gradient(var(--minor) 1px, transparent 1px),
+    linear-gradient(90deg, var(--minor) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+  background-position: -1px -1px;
+  mask-image: radial-gradient(ellipse 48% 62% at 74% 62%, #000 20%, transparent 78%);
+}
+
+@media (max-width: 1023px) {
+  .hero-grid {
+    mask-image: radial-gradient(ellipse 85% 16% at 50% 56%, #000 20%, transparent 85%);
+  }
+}
+
+/* soft light cast by the lit sample onto the wall behind it */
+.bench-glow {
+  --glow: var(--color-pce-shine);
+  position: absolute;
+  top: 8%;
+  bottom: 0;
+  left: -12.5%;
+  width: 50%;
+  border-radius: 9999px;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--glow) 75%, transparent) 0%, transparent 100%);
+  transform: translateX(calc(var(--station, 0) * 50%));
+  transition:
+    transform 900ms var(--ease-out-expo),
+    --glow 900ms var(--ease-out-expo);
+}
+
+.bench-glow[data-station="pce"] { --station: 0; --glow: var(--color-pce-shine); }
+.bench-glow[data-station="waterproofing"] { --station: 1; --glow: #c6ebe4; }
+.bench-glow[data-station="grouts"] { --station: 2; --glow: #dde3e1; }
+.bench-glow[data-station="anchors"] { --station: 3; --glow: #bfe6df; }
+
+@property --glow {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: #f3e3a2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bench-glow {
+    transition: none;
+  }
+}
+
+.vessel .stream {
+  fill: none;
+  stroke: var(--color-grout-deep);
+  stroke-width: 4;
+  stroke-linecap: round;
+  opacity: 0;
+}
+
+/* Tour button: a teal ring fills over one tour interval, then restarts with the next sample. */
+.tour-ring {
+  fill: none;
+  stroke: var(--color-teal-deep);
+  stroke-width: 1.5;
+  stroke-dasharray: 1; /* butt caps: no stray dot when the ring is empty */
+  stroke-dashoffset: 1;
+  animation: tour-fill linear forwards;
+}
+@keyframes tour-fill {
+  to { stroke-dashoffset: 0; }
+}

@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-14T11:30:00+05:30",
+  "title": "Design System: Shri Vignesh Chemical",
+  "extensions": {
+    "colorMeta": {
+      "ink": { "role": "primary", "displayName": "Bench Navy", "tonalRamp": ["#05172b", "#0b2a4a", "#1d3f63", "#34506d", "#5a7590", "#8aa0b6", "#bccad7", "#e6edf3"] },
+      "teal": { "role": "secondary", "displayName": "Lab Teal", "tonalRamp": ["#063f39", "#0b6f65", "#12998a", "#3bb5a5", "#6fcabd", "#a3ded5", "#cfe9e4", "#eef8f6"] },
+      "pce": { "role": "tertiary", "displayName": "PCE Yellow", "tonalRamp": ["#5c4a12", "#8d7322", "#c9a93a", "#e2c35a", "#ebd27f", "#f3e3a2", "#f8eec8", "#fcf8e8"] },
+      "grout": { "role": "tertiary", "displayName": "Grout Stone", "tonalRamp": ["#3c4442", "#5d6765", "#8a9692", "#a3aeaa", "#bcc5c2", "#d3dad8", "#e6ebea", "#f4f7f6"] },
+      "ground": { "role": "neutral", "displayName": "Lab Ground", "tonalRamp": ["#2f3a39", "#5a6867", "#8c9998", "#b9c6c4", "#d8e3e1", "#e4eeec", "#eef4f3", "#fbfdfc"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Hero headline only." },
+      "figure": { "displayName": "Stepped figure", "purpose": "Brochure figures on the sample tag; digits step like a counter." },
+      "scale": { "displayName": "Graduation", "purpose": "Numerals on glassware scales only." },
+      "wordmark": { "displayName": "Wordmark", "purpose": "Logo wordmark only." }
+    },
+    "shadows": [
+      { "name": "tag-lift", "value": "0 22px 44px -28px rgb(11 42 74 / 0.45)", "purpose": "The sample tag floating above the bench." },
+      { "name": "button-lift", "value": "0 12px 24px -14px rgb(11 42 74 / 0.7)", "purpose": "The primary call button." }
+    ],
+    "motion": [
+      { "name": "ease-out-expo", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Entrances, tab bar, colour changes." },
+      { "name": "step", "value": "back.out(1.7), 0.75s, 0.06s stagger per digit", "purpose": "Figures stepping by whole digits." },
+      { "name": "slosh", "value": "back.out(1.4), 0.9s", "purpose": "PCE meniscus moving between grades." },
+      { "name": "tour", "value": "7s per station", "purpose": "Idle bench tour in process order; pauses on hover, interaction, off-screen or reduced motion." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one primary action: call the company.",
+      "html": "<a class=\"ds-btn-primary\" href=\"#\"><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 4h3.5l1.8 4.4-2.2 1.4a11 11 0 0 0 6.1 6.1l1.4-2.2L20 15.5V19a1.5 1.5 0 0 1-1.6 1.5A16.5 16.5 0 0 1 3.5 5.6 1.5 1.5 0 0 1 5 4Z\"/></svg>Call +91 95140 77701</a>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;gap:10px;height:52px;padding:0 24px 0 20px;border-radius:9999px;background:var(--color-ink,#0b2a4a);color:var(--color-paper,#fbfdfc);font-family:Archivo,sans-serif;font-weight:600;font-size:1rem;text-decoration:none;box-shadow:0 12px 24px -14px rgb(11 42 74/.7);transition:background-color .2s,transform .2s}.ds-btn-primary:hover{background:var(--color-teal-deep,#0b6f65);transform:translateY(-1px)}.ds-btn-primary:focus-visible{outline:2px solid #0b6f65;outline-offset:3px}"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Header call action.",
+      "html": "<a class=\"ds-btn-outline\" href=\"#\">+91 95140 77701</a>",
+      "css": ".ds-btn-outline{display:inline-flex;align-items:center;height:44px;padding:0 16px;border-radius:9999px;border:1px solid rgb(11 42 74/.25);color:#0b2a4a;font-family:Archivo,sans-serif;font-weight:500;text-decoration:none;transition:border-color .2s,background-color .2s}.ds-btn-outline:hover{border-color:#0b2a4a;background:#fbfdfc}.ds-btn-outline:focus-visible{outline:2px solid #0b6f65;outline-offset:3px}"
+    },
+    {
+      "name": "Grade Switch",
+      "kind": "chip",
+      "refersTo": "grade-switch-selected",
+      "description": "Segmented radio group for PCE grades.",
+      "html": "<div class=\"ds-switch\"><span class=\"ds-switch-on\">Standard</span><span>High</span><span>High-Range</span></div>",
+      "css": ".ds-switch{display:inline-flex;padding:4px;border-radius:9999px;background:#eef4f3;font-family:Archivo,sans-serif;font-size:.85rem;font-weight:500}.ds-switch span{padding:8px 14px;border-radius:9999px;color:#34506d;cursor:pointer;transition:color .2s}.ds-switch span:hover{color:#0b2a4a}.ds-switch .ds-switch-on{background:#0b2a4a;color:#fbfdfc}"
+    },
+    {
+      "name": "Sample Tag",
+      "kind": "card",
+      "refersTo": "sample-tag",
+      "description": "Paper label carrying a sample's real figures.",
+      "html": "<div class=\"ds-tag\"><div class=\"ds-tag-name\">Polycarboxylate ether</div><div class=\"ds-tag-fig\">40–42<small>%</small></div><div class=\"ds-tag-cap\">water reduction</div></div>",
+      "css": ".ds-tag{background:#fbfdfc;border:1px solid rgb(11 42 74/.15);border-radius:3px;padding:24px;box-shadow:0 22px 44px -28px rgb(11 42 74/.45);font-family:Archivo,sans-serif;color:#0b2a4a;max-width:320px}.ds-tag-name{font-weight:600;font-size:1.05rem}.ds-tag-fig{margin-top:12px;font-weight:800;font-size:3.6rem;line-height:1;letter-spacing:-.04em;font-stretch:110%;font-variant-numeric:tabular-nums}.ds-tag-fig small{font-size:.55em;margin-left:4px;letter-spacing:0}.ds-tag-cap{margin-top:8px;color:#34506d;font-size:.95rem}"
+    },
+    {
+      "name": "Bench Tabs",
+      "kind": "nav",
+      "refersTo": "bench-tab",
+      "description": "Tabs on the navy bench band, under each sample station.",
+      "html": "<div class=\"ds-band\"><button class=\"ds-tab ds-tab-on\">PCE admixtures</button><button class=\"ds-tab\">Waterproofing</button><button class=\"ds-tab\">Grouts</button><button class=\"ds-tab\">Anchors</button></div>",
+      "css": ".ds-band{display:grid;grid-template-columns:repeat(4,1fr);background:#0b2a4a}.ds-tab{position:relative;min-height:84px;background:none;border:0;color:#b9d6d1;font-family:Archivo,sans-serif;font-weight:500;font-size:.92rem;cursor:pointer;transition:color .3s}.ds-tab:hover{color:#fbfdfc}.ds-tab::before{content:\"\";position:absolute;left:12px;right:12px;top:0;height:3px;background:#3bb5a5;transform:scaleX(0);transform-origin:left;transition:transform .5s cubic-bezier(.16,1,.3,1)}.ds-tab-on{color:#fbfdfc}.ds-tab-on::before{transform:scaleX(1)}.ds-tab:focus-visible{outline:2px solid #3bb5a5;outline-offset:-4px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Trial Bench",
+    "overview": "The site is a quality-control lab bench. Each product line stands on a navy epoxy bench top as its own sample, drawn in navy technical line art and filled to the brochure's real figures. The page is a working lab, not a brochure laid flat: visitors pick a sample, it lights up and fills, and its tag reads out the numbers. The ground is a cool, pale lab tone. All type is navy ink. Colour belongs to materials: pale-yellow PCE, teal coatings and resin, stone-grey grout. Nothing decorative competes with them.",
+    "keyCharacteristics": [
+      "Navy line art at one stroke weight, with hatched concrete sections in the style of an engineering drawing",
+      "Colour confined to sample materials; text stays achromatic navy",
+      "Real figures from the brochure, stepped like a mechanical counter",
+      "A full-bleed navy bench band that anchors the first viewport and carries navigation between samples"
+    ],
+    "rules": [
+      { "name": "The Material Rule", "body": "Saturated colour appears only as a material inside a sample. Headlines, links and labels stay navy.", "section": "colors" },
+      { "name": "The Lit Sample Rule", "body": "Only the active sample is in colour. The others rest as line art at 52% ink with 8% ghost fills.", "section": "colors" },
+      { "name": "The Measurement Rule", "body": "Monospace is used only for measurement: graduation numerals on glassware. It never dresses up prose.", "section": "typography" }
+    ],
+    "dos": [
+      "Do take every figure from the brochure or the owner; label anything illustrative.",
+      "Do keep text navy and give colour to materials.",
+      "Do draw new illustrations as navy line art at a 2.25 stroke on the 720-unit grid, with hatched sections for concrete.",
+      "Do move figures by stepping whole digits with one overshoot (back.out), never by crossfading.",
+      "Do give every animation a reduced-motion final state, and keep content readable without JS (html.js reveal guard)."
+    ],
+    "donts": [
+      "Don't use hexagon or molecule patterns as background decoration; the hexagon belongs to the logo.",
+      "Don't add eyebrows or kickers above headings, or gradient text.",
+      "Don't use teal for body text on the light ground (it fails contrast); use teal-deep.",
+      "Don't use stock construction photos; when photography arrives, it shows the company's own plant or sites.",
+      "Don't use a dark navy full-page hero; navy is the bench, not the sky."
+    ]
+  }
+}
