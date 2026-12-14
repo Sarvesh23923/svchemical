@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { PCE_GRADES, SAMPLES, CONTACT, type SampleId } from "@/content/products";
-import { gsap, useGSAP, MOTION_OK } from "@/lib/gsap";
+import { gsap, useGSAP, MOTION_OK, shownByFallback } from "@/lib/gsap";
 import { useActiveOnScreen, usePrefersReducedMotion } from "@/lib/hooks";
 import { AnchorCartridge, BENCH, CoatedTile, Cylinder, FlowCone } from "./Vessels";
 import { enterStation, setPceLevel } from "./motion";
@@ -56,6 +56,8 @@ export function TrialBench({ copy }: { copy: ReactNode }) {
       const mm = gsap.matchMedia();
       mm.add(MOTION_OK, () => {
         const q = gsap.utils.selector(root);
+        // JS arrived after the fallback already showed the bench: skip the entrance rather than replay it.
+        if (shownByFallback(root.current?.querySelector("[data-reveal]"))) return;
         const tl = gsap.timeline({ delay: 0.3, defaults: { ease: "expo.out" } });
         tl.set(q("[data-reveal]"), { visibility: "visible" })
           .fromTo(q("[data-band]"), { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, duration: 1.2 }, 0)

@@ -3,24 +3,39 @@
 import { useRef } from "react";
 import { CONTACT } from "@/content/products";
 import { ArrowIcon, PhoneIcon } from "@/components/ui/icons";
-import { gsap, useGSAP, SplitText, MOTION_OK } from "@/lib/gsap";
+import { gsap, useGSAP, SplitText, MOTION_OK, shownByFallback } from "@/lib/gsap";
 
 export function HeroCopy() {
   const ref = useRef<HTMLDivElement>(null);
 
   useGSAP(
-    () => {
+    (_context, contextSafe) => {
       const mm = gsap.matchMedia();
       mm.add(MOTION_OK, () => {
         const q = gsap.utils.selector(ref);
-        gsap.set(q("[data-reveal]"), { visibility: "visible" });
-        SplitText.create(q("h1"), {
-          type: "lines",
-          mask: "lines",
-          autoSplit: true,
-          onSplit: (self) =>
-            gsap.from(self.lines, { yPercent: 108, duration: 1.15, ease: "expo.out", stagger: 0.09, delay: 0.15 }),
+        // JS arrived after the fallback already showed the copy: leave it as it is.
+        if (shownByFallback(ref.current?.querySelector("[data-reveal]"))) return;
+
+        // The headline is split into lines only once its web font is in, so a late font
+        // swap can't re-wrap the lines mid-animation. It stays hidden until then.
+        let played = false;
+        const revealHeadline = contextSafe!(() => {
+          const h1 = ref.current?.querySelector("h1");
+          if (!h1 || shownByFallback(h1)) return;
+          SplitText.create(h1, {
+            type: "lines",
+            mask: "lines",
+            autoSplit: true,
+            onSplit: (self) => {
+              gsap.set(h1, { visibility: "visible" });
+              if (played) return; // later re-splits (resize) keep the lines still
+              played = true;
+              return gsap.from(self.lines, { yPercent: 108, duration: 1.15, ease: "expo.out", stagger: 0.09, delay: 0.15 });
+            },
+          });
         });
+        document.fonts.ready.then(revealHeadline);
+
         gsap.fromTo(
           q("[data-rise]"),
           { y: 18, autoAlpha: 0 },
