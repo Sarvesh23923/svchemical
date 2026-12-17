@@ -1,6 +1,10 @@
 @import "tailwindcss";
 
 /* ---------- Brand tokens (from logo + brochure) ---------- */
+/* short: laptop windows with little height. shorter: very short ones. */
+@custom-variant short (@media (max-height: 760px));
+@custom-variant shorter (@media (max-height: 600px));
+
 @theme {
   --breakpoint-lg: 61.875rem; /* 990px: the hero goes side by side from here */
   --breakpoint-3xl: 112.5rem; /* 1800px: wide monitors get a wider stage */
@@ -28,8 +32,20 @@
 }
 
 /* ---------- Base ---------- */
+/* The fixed header's height. Pages pad by it and the hero subtracts it. */
+:root {
+  --header-h: 5rem;
+}
+@media (min-width: 61.875rem) and (max-height: 760px) {
+  :root {
+    --header-h: 4rem;
+  }
+}
+
 @layer base {
   html {
+    /* anchor jumps and keyboard focus never land under the fixed header */
+    scroll-padding-top: calc(var(--header-h) + 1rem);
     background: var(--color-ground);
     color: var(--color-ink);
     -webkit-text-size-adjust: 100%;
@@ -174,6 +190,301 @@
   stroke: var(--color-teal-light);
 }
 
+/* Drawing sheet (home product range): the building section is presented as a
+   sheet off the drawing board, with a faint drafting grid, registration marks
+   at the corners and a ruled title block. */
+.sheet {
+  position: relative;
+  background: var(--color-ground);
+  border: 1px solid color-mix(in oklab, var(--color-ink) 16%, transparent);
+  border-radius: 3px;
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.9) inset,
+    0 30px 60px -44px rgb(11 42 74 / 0.45);
+}
+
+/* phones run the sheet edge to edge */
+@media (width < 40rem) {
+  .sheet {
+    border-inline: 0;
+    border-radius: 0;
+  }
+}
+
+/* the grid sits on its own layer so its fade never touches the drawing */
+.sheet-field {
+  position: relative;
+}
+.sheet-field::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(color-mix(in oklab, var(--color-teal) 11%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--color-teal) 11%, transparent) 1px, transparent 1px),
+    linear-gradient(color-mix(in oklab, var(--color-teal) 5%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--color-teal) 5%, transparent) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+  background-position: center;
+  mask-image: radial-gradient(ellipse 70% 75% at 50% 48%, #000 35%, transparent 100%);
+}
+
+.sheet-mark {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  pointer-events: none;
+  border-top: 1px solid color-mix(in oklab, var(--color-ink) 45%, transparent);
+  border-left: 1px solid color-mix(in oklab, var(--color-ink) 45%, transparent);
+}
+
+/* the small ruled labels of a title block */
+.sheet-label {
+  font-size: 0.625rem;
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+}
+
+/* material key chips: drawn like the section itself */
+.chip .chip-ln {
+  fill: none;
+  stroke: color-mix(in oklab, var(--color-ink) 80%, var(--color-paper));
+  stroke-width: 1px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.chip .chip-ln[fill] {
+  fill: var(--color-paper);
+}
+.chip .chip-rule {
+  stroke: color-mix(in oklab, var(--color-ink) 40%, transparent);
+}
+
+/* How we work: a rail of the four steps beside a stage showing the chosen one */
+
+/* the rail's line, with PCE filled down (across, on phones) to the chosen step */
+.work-pipe {
+  border-radius: 9999px;
+  background: color-mix(in oklab, var(--color-ink) 10%, transparent);
+}
+.work-flow {
+  border-radius: inherit;
+  background: linear-gradient(to right, var(--color-pce), var(--color-pce-shine));
+  box-shadow: 0 0 12px rgb(226 195 90 / 0.4);
+  transform: scaleX(var(--fill, 0));
+  transition: transform 700ms var(--ease-out-expo);
+}
+@media (min-width: 61.875rem) {
+  .work-flow {
+    background: linear-gradient(to bottom, var(--color-pce-shine), var(--color-pce));
+    transform: scaleY(var(--fill, 0));
+  }
+}
+
+/* a step on the rail: its number disc sits on the line */
+.work-dot {
+  background: var(--color-paper);
+  color: var(--color-ink-soft);
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--color-ink) 22%, transparent),
+    0 0 0 6px var(--color-paper);
+  transition:
+    background-color 400ms var(--ease-out-expo),
+    color 400ms var(--ease-out-expo),
+    box-shadow 400ms var(--ease-out-expo);
+}
+.work-tab[data-reached] .work-dot {
+  background: color-mix(in oklab, var(--color-pce-shine) 55%, var(--color-paper));
+  color: var(--color-ink);
+  box-shadow:
+    0 0 0 1.5px var(--color-pce),
+    0 0 0 6px var(--color-paper);
+}
+.work-tab[aria-selected="true"] .work-dot {
+  background: var(--color-ink);
+  color: var(--color-paper);
+  box-shadow:
+    0 0 0 6px var(--color-paper),
+    0 0 0 7px color-mix(in oklab, var(--color-ink) 25%, transparent),
+    0 10px 20px -8px rgb(11 42 74 / 0.5);
+}
+.work-tab-name {
+  color: var(--color-ink-soft);
+  transition: color 300ms var(--ease-out-expo);
+}
+.work-tab[aria-selected="true"] .work-tab-name {
+  color: var(--color-ink);
+}
+@media (hover: hover) {
+  .work-tab:hover .work-tab-name {
+    color: var(--color-ink);
+  }
+}
+
+/* the stage: a lighter navy panel holding the chosen step */
+.work-stage {
+  background: linear-gradient(
+    150deg,
+    color-mix(in oklab, #1b4268 75%, var(--color-ink)) 0%,
+    color-mix(in oklab, var(--color-ink) 90%, #000) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.07),
+    0 0 0 1px color-mix(in oklab, var(--color-band-text) 12%, transparent),
+    0 40px 80px -40px rgb(11 42 74 / 0.55);
+}
+/* a newly chosen step settles in; its drawing rises from the panel's corner */
+@keyframes work-stage-in {
+  from { opacity: 0; translate: 0 12px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes work-art-in {
+  from { opacity: 0; scale: 0.92; translate: 10px 10px; }
+  to { opacity: 1; scale: 1; translate: 0 0; }
+}
+.work-stage-in {
+  animation: work-stage-in 550ms var(--ease-out-expo);
+}
+.work-stage-in .work-art {
+  animation: work-art-in 800ms var(--ease-out-expo) 80ms both;
+}
+
+/* previous and next: hairline discs that fill teal on hover */
+.work-arrow {
+  color: var(--color-paper);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-band-text) 40%, transparent);
+  transition:
+    background-color 300ms var(--ease-out-expo),
+    color 300ms var(--ease-out-expo),
+    box-shadow 300ms var(--ease-out-expo);
+}
+.work-arrow:focus-visible {
+  outline: 2px solid var(--color-teal-light);
+  outline-offset: 3px;
+}
+.work-arrow:disabled {
+  color: color-mix(in oklab, var(--color-band-text) 35%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-band-text) 15%, transparent);
+  cursor: not-allowed;
+}
+@media (hover: hover) {
+  .work-arrow:not(:disabled):hover {
+    background: var(--color-teal-light);
+    color: var(--color-ink);
+    box-shadow: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .work-flow,
+  .work-dot,
+  .work-tab-name,
+  .work-arrow {
+    transition: none;
+  }
+  .work-stage-in,
+  .work-stage-in .work-art {
+    animation: none;
+  }
+}
+
+/* the drafting grid, faint on the navy band, gathered toward the right */
+.band-grid {
+  background-image:
+    linear-gradient(rgb(185 214 209 / 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(185 214 209 / 0.07) 1px, transparent 1px),
+    linear-gradient(rgb(185 214 209 / 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(185 214 209 / 0.035) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+  background-position: -1px -1px;
+  mask-image: radial-gradient(ellipse 70% 120% at 85% 30%, #000 10%, transparent 75%);
+}
+
+/* reason drawings: drawn like the building section */
+.reason-art .ra-ln {
+  fill: none;
+  stroke: color-mix(in oklab, var(--color-ink) 82%, var(--color-paper));
+  stroke-width: 1.25px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.reason-art .ra-faint {
+  stroke: color-mix(in oklab, var(--color-ink) 38%, transparent);
+  stroke-width: 1px;
+}
+.reason-art .ra-paper {
+  fill: var(--color-paper);
+}
+/* on a navy tile the drawing inverts: pale lines, navy knobs */
+.reason-art.on-dark .ra-ln {
+  stroke: color-mix(in oklab, var(--color-band-text) 90%, transparent);
+}
+.reason-art.on-dark .ra-faint {
+  stroke: color-mix(in oklab, var(--color-band-text) 35%, transparent);
+}
+.reason-art.on-dark .ra-paper {
+  fill: var(--color-ink);
+}
+.reason-art .ra-glass {
+  fill: color-mix(in oklab, var(--color-teal-mist) 45%, var(--color-paper));
+}
+
+/* Building section (home product range) */
+.building .b-ln {
+  fill: none;
+  stroke: color-mix(in oklab, var(--color-ink) 80%, var(--color-paper));
+  stroke-width: 1.1px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.building .b-datum {
+  fill: none;
+  stroke: color-mix(in oklab, var(--color-ink) 40%, transparent);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+.building .b-leader {
+  fill: none;
+  stroke: color-mix(in oklab, var(--color-ink) 38%, transparent);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+.building [data-zone] {
+  transition: opacity 450ms var(--ease-out-expo);
+}
+
+/* a line in focus: the others step back */
+.building[data-active="pce"] [data-zone]:not([data-zone="pce"]),
+.building[data-active="waterproofing"] [data-zone]:not([data-zone="waterproofing"]),
+.building[data-active="grouts"] [data-zone]:not([data-zone="grouts"]) {
+  opacity: 0.14;
+}
+/* legend buttons stay readable and pressable when another line is shown */
+.building[data-active="pce"] [data-legend]:not([data-zone="pce"]),
+.building[data-active="waterproofing"] [data-legend]:not([data-zone="waterproofing"]),
+.building[data-active="grouts"] [data-legend]:not([data-zone="grouts"]) {
+  opacity: 0.5;
+}
+.building[data-active] [data-legend]:hover {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .building [data-zone] {
+    transition: none;
+  }
+}
+
 /* the bench top: a lighter front lip over deep epoxy navy */
 .bench-top {
   background:
@@ -268,4 +579,462 @@ html:not(.js) [data-col] {
 }
 @keyframes tour-fill {
   to { stroke-dashoffset: 0; }
+}
+
+/* ---------- Site header ---------- */
+.site-header {
+  transition:
+    background-color 300ms var(--ease-out-expo),
+    box-shadow 300ms var(--ease-out-expo),
+    backdrop-filter 300ms var(--ease-out-expo);
+}
+/* scrolled: a frosted paper bar, so content reads as passing under it */
+.site-header[data-solid="true"] {
+  background: color-mix(in oklab, var(--color-paper) 93%, transparent);
+  backdrop-filter: blur(12px) saturate(1.1);
+  box-shadow:
+    0 1px 0 rgb(11 42 74 / 0.08),
+    0 14px 28px -24px rgb(11 42 74 / 0.4);
+}
+.site-header[data-menu="true"] {
+  background: var(--color-paper);
+  box-shadow: 0 1px 0 rgb(11 42 74 / 0.08);
+}
+
+/* Products drawer: drops in under the button, leaves a little faster than it came */
+.nav-drawer {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition:
+    opacity 160ms ease-out,
+    transform 240ms var(--ease-out-expo),
+    visibility 0s linear 240ms;
+}
+.nav-drawer[data-open="true"] {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 220ms ease-out,
+    transform 460ms var(--ease-out-expo),
+    visibility 0s;
+}
+.nav-drawer li {
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 200ms ease-out,
+    transform 460ms var(--ease-out-expo);
+}
+.nav-drawer[data-open="true"] li {
+  opacity: 1;
+  transform: none;
+}
+.nav-drawer[data-open="true"] li:nth-child(2) { transition-delay: 40ms; }
+.nav-drawer[data-open="true"] li:nth-child(3) { transition-delay: 80ms; }
+
+/* Menu sheet (below lg): wipes down from the header, then its rows settle in order */
+.nav-sheet {
+  visibility: hidden;
+  clip-path: inset(0 0 100% 0);
+  transition:
+    clip-path 360ms var(--ease-out-expo),
+    visibility 0s linear 360ms;
+}
+.nav-sheet[data-open="true"] {
+  visibility: visible;
+  clip-path: inset(0);
+  transition: clip-path 560ms var(--ease-out-expo);
+}
+.nav-sheet [style*="--i"] {
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 200ms ease-out,
+    transform 200ms ease-out;
+}
+.nav-sheet[data-open="true"] [style*="--i"] {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 320ms ease-out calc(var(--i) * 45ms + 90ms),
+    transform 560ms var(--ease-out-expo) calc(var(--i) * 45ms + 90ms);
+}
+
+/* Menu button: two bars that cross into a close mark */
+.menu-toggle .menu-bar {
+  transition: transform 420ms var(--ease-out-expo);
+}
+.menu-toggle[data-open="true"] .menu-bar:first-child {
+  transform: translateY(5px) rotate(45deg);
+}
+.menu-toggle[data-open="true"] .menu-bar:last-child {
+  transform: translateY(-5px) rotate(-45deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-drawer,
+  .nav-drawer li,
+  .nav-sheet [style*="--i"] {
+    transform: none !important;
+  }
+  .nav-sheet,
+  .nav-sheet[data-open="true"] {
+    transition: visibility 0s;
+    clip-path: none;
+  }
+}
+
+/* Why choose us tiles: the fill stops short of the bottom-right corner, which the corner panel covers */
+.tile-fill {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) calc(100% - 16px), calc(100% - 16px) 100%, 0 100%);
+}
+
+/* the hover flood: the corner panel's tone spreads from the bottom-right corner over the whole tile */
+.tile-flood {
+  clip-path: circle(0% at 100% 100%);
+  transition: clip-path 750ms var(--ease-out-expo);
+}
+
+/* the drawings' small actions on hover: liquid fills, controls retune, the dose drops, the tanker drives on */
+.reason-art :is(.ra-fill, .ra-meniscus, .ra-track, .ra-knob, .ra-drop, .ra-trail, .ra-drive, .ra-tank, .ra-wheel) {
+  transform-box: fill-box;
+  transition:
+    transform 800ms var(--ease-out-expo),
+    opacity 400ms ease-out;
+}
+.reason-art .ra-fill {
+  transform-origin: 50% 100%;
+}
+.reason-art .ra-track {
+  transform-origin: 0 50%;
+}
+/* the tanker's load sits a quarter full until hover fills it */
+.reason-art .ra-tank {
+  transform-origin: 50% 100%;
+  transform: scaleY(0.25);
+}
+.reason-art .ra-wheel {
+  transform-origin: 50% 50%;
+}
+/* a drum or bag lifted onto the truck: up, and settled back */
+@keyframes ra-load {
+  0% { transform: translateY(0); }
+  40% { transform: translateY(-6px); }
+  100% { transform: translateY(0); }
+}
+.reason-art .ra-load {
+  transform-box: fill-box;
+}
+
+/* once the flood has covered the tile, the old fill steps out, so its colour never fringes the rounded corners */
+.tile-fill,
+.tile-fill + .band-grid {
+  transition: opacity 0s;
+}
+@media (hover: hover) {
+  [data-tile]:hover :is(.tile-fill, .tile-fill + .band-grid) {
+    opacity: 0;
+    transition-delay: 450ms;
+  }
+  [data-tile]:hover .tile-flood {
+    clip-path: circle(150% at 100% 100%);
+  }
+  [data-tile]:hover .ra-fill {
+    transform: scaleY(var(--rise));
+    transition-delay: 250ms;
+  }
+  [data-tile]:hover .ra-meniscus {
+    transform: translateY(var(--lift));
+    transition-delay: 250ms;
+  }
+  [data-tile]:hover .ra-track {
+    transform: scaleX(var(--stretch));
+  }
+  [data-tile]:hover .ra-knob {
+    transform: translateX(var(--slide));
+  }
+  [data-tile]:hover .ra-drop {
+    transform: translateY(34px) scale(0.6);
+    opacity: 0;
+    transition:
+      transform 450ms cubic-bezier(0.55, 0, 1, 0.45),
+      opacity 250ms ease-in 200ms;
+  }
+  [data-tile]:hover .ra-trail {
+    opacity: 0;
+  }
+  [data-tile]:hover .ra-drive {
+    transform: translateX(6px);
+    transition-duration: 1200ms;
+    transition-delay: 500ms;
+  }
+  [data-tile]:hover .ra-tank {
+    transform: scaleY(1);
+    transition-duration: 900ms;
+    transition-delay: 200ms;
+  }
+  [data-tile]:hover .ra-wheel {
+    transform: rotate(240deg);
+    transition-duration: 1200ms;
+    transition-delay: 500ms;
+  }
+  [data-tile]:hover .ra-load {
+    animation: ra-load 650ms var(--ease-out-expo) both;
+  }
+  [data-tile]:hover .ra-load-2 {
+    animation-delay: 150ms;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile-flood,
+  .reason-art :is(.ra-fill, .ra-meniscus, .ra-track, .ra-knob, .ra-drop, .ra-trail, .ra-drive, .ra-tank, .ra-wheel, .ra-load) {
+    animation: none !important;
+    transition: none;
+  }
+}
+
+/* ---------- Contact call-to-action (home close) ---------- */
+
+
+/* a bead of PCE drawn under "lasts." */
+.cta-bead path {
+  fill: none;
+  stroke: var(--color-pce);
+  stroke-width: 5px;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* the contact sheet: paper on the ground tone */
+.cta-sheet {
+  background: var(--color-paper);
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--color-ink) 9%, transparent),
+    0 30px 60px -36px rgb(11 42 74 / 0.35);
+}
+.cta-plan {
+  background-color: color-mix(in oklab, var(--color-teal-mist) 35%, var(--color-paper));
+  background-image:
+    linear-gradient(rgb(11 42 74 / 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(11 42 74 / 0.05) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.cta-plan .plan-ln {
+  fill: none;
+  stroke: color-mix(in oklab, var(--color-ink) 80%, var(--color-paper));
+  stroke-width: 1.2px;
+  vector-effect: non-scaling-stroke;
+}
+.cta-plan .plan-faint path {
+  fill: color-mix(in oklab, var(--color-paper) 70%, transparent);
+  stroke: color-mix(in oklab, var(--color-ink) 22%, transparent);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+.cta-plan .plan-dash {
+  fill: none;
+  stroke: color-mix(in oklab, var(--color-ink) 30%, transparent);
+  stroke-width: 1px;
+  stroke-dasharray: 8 7;
+  vector-effect: non-scaling-stroke;
+}
+.cta-plan .plan-text {
+  font-size: 7px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  fill: var(--color-ink-soft);
+}
+.cta-plan .plan-plot-fill {
+  fill: color-mix(in oklab, var(--color-pce-shine) 70%, var(--color-paper));
+}
+.cta-plan .plan-hatch {
+  stroke: var(--color-pce);
+  stroke-width: 2px;
+}
+.cta-plan .plan-pin-body {
+  fill: var(--color-teal-deep);
+  stroke: var(--color-paper);
+  stroke-width: 1.5px;
+}
+.cta-plan .plan-pin-dot {
+  fill: var(--color-paper);
+}
+.cta-plan .plan-pin-shadow {
+  fill: rgb(11 42 74 / 0.25);
+}
+.cta-plan .plan-road {
+  fill: color-mix(in oklab, var(--color-grout) 30%, var(--color-paper));
+}
+.cta-plan .plan-leader {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+.cta-plan .plan-text-strong {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  fill: var(--color-ink);
+}
+/* the drafting grid behind the section, strongest behind the sheet */
+.cta-field {
+  background-image:
+    linear-gradient(color-mix(in oklab, var(--color-teal) 10%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--color-teal) 10%, transparent) 1px, transparent 1px),
+    linear-gradient(color-mix(in oklab, var(--color-teal) 5%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--color-teal) 5%, transparent) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+  background-position: center;
+  mask-image: radial-gradient(ellipse 55% 70% at 78% 50%, #000 20%, transparent 100%);
+}
+/* "ask us about" topics: paper pills holding the material key chips */
+.cta-topic {
+  background: var(--color-paper);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-ink) 10%, transparent);
+  transition:
+    box-shadow 300ms var(--ease-out-expo),
+    translate 300ms var(--ease-out-expo);
+}
+.cta-topic-chip {
+  background: var(--color-ground);
+  transition: background-color 300ms var(--ease-out-expo);
+}
+.cta-topic:focus-visible {
+  outline: 2px solid var(--color-teal-deep);
+  outline-offset: 2px;
+}
+.cta-plan .plan-pulse {
+  fill: color-mix(in oklab, var(--color-teal) 18%, transparent);
+  transform: scale(0.4);
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+}
+.cta-plan .plan-north-arrow {
+  fill: var(--color-ink);
+}
+.cta-icon {
+  color: var(--color-teal-deep);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-ink) 16%, transparent);
+  transition:
+    background-color 300ms var(--ease-out-expo),
+    color 300ms var(--ease-out-expo),
+    box-shadow 300ms var(--ease-out-expo);
+}
+/* a teal-mist wash that floods each row from the left */
+.cta-row::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: color-mix(in oklab, var(--color-teal-mist) 60%, var(--color-paper));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 500ms var(--ease-out-expo);
+}
+.cta-row:focus-visible {
+  outline: 2px solid var(--color-teal-deep);
+  outline-offset: -2px;
+}
+@keyframes plan-pulse {
+  0% { transform: scale(0.4); opacity: 0.9; }
+  100% { transform: scale(2.2); opacity: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* a slow ripple from the pin, quickened when the address is pointed at */
+  .cta-plan .plan-pulse {
+    animation: plan-pulse 2.8s var(--ease-out-expo) infinite;
+  }
+}
+@media (hover: hover) {
+  .cta-row:hover::before {
+    transform: scaleX(1);
+  }
+  .cta-row:hover .cta-icon {
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+    box-shadow: inset 0 0 0 1px var(--color-ink);
+  }
+  /* pointing at the address rings the pin on the plan */
+  .cta-sheet:has([data-visit]:hover) .plan-pulse {
+    animation: plan-pulse 1.4s var(--ease-out-expo) infinite;
+  }
+  .cta-topic:hover {
+    translate: 0 -2px;
+    box-shadow:
+      0 0 0 1px color-mix(in oklab, var(--color-teal-deep) 45%, transparent),
+      0 14px 24px -16px rgb(11 42 74 / 0.45);
+  }
+  .cta-topic:hover .cta-topic-chip {
+    background: var(--color-teal-mist);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cta-row,
+  .cta-row::before,
+  .cta-icon {
+    transition: none;
+  }
+  .cta-plan .plan-pulse {
+    animation: none !important;
+  }
+  .cta-topic,
+  .cta-topic-chip {
+    transition: none;
+  }
+}
+
+/* ---------- Site footer ---------- */
+
+.site-footer .sheet-label {
+  color: color-mix(in oklab, var(--color-band-text) 75%, transparent);
+}
+
+/* the ground under the footer: a teal membrane line, then soil hatch */
+.foot-ground {
+  position: relative;
+  border-top: 3px solid var(--color-teal-light);
+  box-shadow: inset 0 1px 0 var(--color-ink);
+  background-color: #071f38;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    color-mix(in oklab, var(--color-band-text) 9%, transparent) 0 1px,
+    transparent 1px 9px
+  );
+}
+.foot-top {
+  color: var(--color-paper);
+  transition: background-color 300ms var(--ease-out-expo);
+}
+.foot-top:focus-visible {
+  outline: 2px solid var(--color-teal-light);
+  outline-offset: 2px;
+}
+.foot-top-ring {
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-band-text) 35%, transparent);
+  transition:
+    background-color 300ms var(--ease-out-expo),
+    color 300ms var(--ease-out-expo),
+    box-shadow 300ms var(--ease-out-expo);
+}
+@media (hover: hover) {
+  .foot-top:hover {
+    background-color: rgb(255 255 255 / 0.05);
+  }
+  .foot-top:hover .foot-top-ring {
+    background-color: var(--color-teal-light);
+    color: var(--color-ink);
+    box-shadow: inset 0 0 0 1px var(--color-teal-light);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .foot-top,
+  .foot-top-ring {
+    transition: none;
+  }
 }

@@ -7,7 +7,7 @@ export function LogoMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 64 64" className={className} aria-hidden="true" focusable="false">
       {/* bonds to the molecule nodes */}
-      <g stroke="var(--color-ink)" strokeWidth="2.5" strokeLinecap="round">
+      <g stroke="var(--logo-line, var(--color-ink))" strokeWidth="2.5" strokeLinecap="round">
         <path d="M44 11 L52 5" />
         <path d="M10 32 H3" />
         <path d="M44 53 L50 59" />
@@ -16,7 +16,7 @@ export function LogoMark({ className }: { className?: string }) {
       <path
         d="M37 11 H44 L56 32 L44 53 H20 L8 32 L20 11 H24"
         fill="none"
-        stroke="var(--color-ink)"
+        stroke="var(--logo-line, var(--color-ink))"
         strokeWidth="5.5"
         strokeLinejoin="round"
         strokeLinecap="round"
@@ -39,13 +39,23 @@ export function LogoMark({ className }: { className?: string }) {
   );
 }
 
-export function Logo({ className = "" }: { className?: string }) {
+/** `tone="dark"` redraws the lines and wordmark for the navy band. */
+export function Logo({ className = "", tone = "light" }: { className?: string; tone?: "light" | "dark" }) {
+  const dark = tone === "dark";
   return (
-    <span className={`inline-flex items-center gap-2.5 ${className}`}>
+    <span
+      className={`inline-flex items-center gap-2.5 ${dark ? "[--logo-line:var(--color-paper)]" : ""} ${className}`}
+    >
       <LogoMark className="size-10 shrink-0" />
       <span className="flex flex-col leading-none font-logo">
-        <span className="text-[1.2rem] font-bold tracking-[-0.01em] text-ink">Shri Vignesh</span>
-        <span className="mt-1 pl-px text-[0.62rem] font-semibold tracking-[0.42em] text-teal-deep">CHEMICAL</span>
+        <span className={`text-[1.2rem] font-bold tracking-[-0.01em] ${dark ? "text-paper" : "text-ink"}`}>
+          Shri Vignesh
+        </span>
+        <span
+          className={`mt-1 pl-px text-[0.62rem] font-semibold tracking-[0.42em] ${dark ? "text-teal-light" : "text-teal-deep"}`}
+        >
+          CHEMICAL
+        </span>
       </span>
     </span>
   );

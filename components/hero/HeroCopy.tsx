@@ -56,12 +56,12 @@ export function HeroCopy() {
         Strong structures start with the right chemistry.
       </h1>
 
-      <p data-reveal data-rise className="mt-6 max-w-[34rem] text-[1.075rem] 3xl:max-w-[38rem] 3xl:text-[1.25rem] leading-relaxed text-ink-soft sm:text-[1.15rem]">
+      <p data-reveal data-rise className="mt-6 lg:short:mt-4 max-w-[34rem] text-[1.075rem] 3xl:max-w-[38rem] 3xl:text-[1.25rem] leading-relaxed text-ink-soft sm:text-[1.15rem] lg:short:text-[1.05rem]">
         We manufacture PCE admixtures, waterproofing systems, grouts and chemical anchors in Coimbatore, and help you
         choose the right grade, dosage and application for your mix, climate and site.
       </p>
 
-      <div data-reveal data-rise className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
+      <div data-reveal data-rise className="mt-9 lg:short:mt-6 flex flex-wrap items-center gap-x-7 gap-y-4">
         <a
           href={CONTACT.phoneHref}
           className="inline-flex h-13 items-center gap-2.5 rounded-full bg-ink pr-6 pl-5 text-[1rem] font-semibold text-paper shadow-[0_12px_24px_-14px_rgb(11_42_74/0.7)] transition-[background-color,transform] duration-200 hover:-translate-y-px hover:bg-teal-deep active:translate-y-0"

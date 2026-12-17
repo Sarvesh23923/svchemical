@@ -8,9 +8,10 @@
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { DrawSVGPlugin } from "gsap/DrawSVGPlugin";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 
-gsap.registerPlugin(useGSAP, DrawSVGPlugin, SplitText);
+gsap.registerPlugin(useGSAP, DrawSVGPlugin, ScrollTrigger, SplitText);
 
 export const MOTION_OK = "(prefers-reduced-motion: no-preference)";
 
@@ -23,4 +24,4 @@ export function shownByFallback(el: Element | null | undefined): boolean {
   return !!el && getComputedStyle(el).visibility === "visible";
 }
 
-export { gsap, useGSAP, SplitText };
+export { gsap, useGSAP, ScrollTrigger, SplitText };

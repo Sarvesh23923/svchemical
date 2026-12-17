@@ -20,8 +20,8 @@ const shapeOf = (v: string) => v.replace(/\d/g, "0");
 export function SampleTag({ sample, gradeIndex, onGradeChange, tour, panelId, tabId }: SampleTagProps) {
   const isPce = sample.id === "pce";
   const grade = PCE_GRADES[gradeIndex];
-  const figure = isPce ? grade.reduction : sample.figure.value;
-  const unit = isPce ? "%" : sample.figure.unit;
+  const figure = sample.figure.value;
+  const unit = sample.figure.unit;
 
   return (
     <div
@@ -78,7 +78,7 @@ export function SampleTag({ sample, gradeIndex, onGradeChange, tour, panelId, ta
         </div>
 
         <div className="mt-4 lg:[@media(max-height:800px)]:mt-2.5">
-          <p data-swap className="max-w-[46ch] text-[0.95rem] leading-relaxed text-ink-soft">
+          <p data-swap className="max-w-[46ch] text-[0.95rem] leading-relaxed text-ink-soft lg:shorter:hidden">
             {sample.summary}
           </p>
 

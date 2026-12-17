@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, Geist_Mono, Montserrat } from "next/font/google";
+import { SiteHeader } from "@/components/layout/SiteHeader";
+import { SiteFooter } from "@/components/layout/SiteFooter";
 import "./globals.css";
 
 const archivo = Archivo({
@@ -44,7 +46,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* Marks JS as available before first paint, so reveal-animated content can start hidden. */}
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
       </head>
-      <body className="min-h-svh">{children}</body>
+      {/* extensions such as Grammarly stamp attributes on <body> before React hydrates */}
+      <body className="min-h-svh" suppressHydrationWarning>
+        <a
+          href="#main"
+          className="sr-only fixed top-3 left-4 z-[60] rounded-full bg-ink px-5 py-3 text-[0.95rem] font-semibold text-paper focus:not-sr-only"
+        >
+          Skip to content
+        </a>
+        <SiteHeader />
+        {children}
+        <SiteFooter />
+      </body>
     </html>
   );
 }
