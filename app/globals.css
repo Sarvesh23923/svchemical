@@ -1038,3 +1038,13 @@ html:not(.js) [data-col] {
     transition: none;
   }
 }
+
+/* About mission and vision: the same flood as a home tile's hover, but also from a tap or a
+   scroll cue, which hover never gives on touch. Keyed to data-lit, so home tiles are untouched. */
+[data-tile][data-lit="true"] :is(.tile-fill, .tile-fill + .band-grid) {
+  opacity: 0;
+  transition-delay: 450ms;
+}
+[data-tile][data-lit="true"] .tile-flood {
+  clip-path: circle(150% at 100% 100%);
+}
