@@ -1,4 +1,4 @@
-/**
+/*
  * About page copy. Only claims the brochure or owner confirms (see PRODUCT.md):
  * no founding year, client names, project counts or certifications.
  */
@@ -6,6 +6,8 @@
 export const ABOUT_INTRO = {
   /** brochure p.03, "One partner for admixtures, waterproofing and grouts, so every stage of your project works together", shortened */
   title: "One partner for every stage of your project.",
+  /** the words in the title that get the highlighter */
+  accent: "every stage",
   /** brochure p.02, "Introduction", word for word */
   lead: "Shri Vignesh Chemical supplies construction chemicals that help concrete perform better and structures last longer. Our range covers PCE admixtures, waterproofing systems, precision grouts and chemical anchors.",
 } as const;
@@ -84,14 +86,17 @@ export const ABOUT_CATEGORIES: readonly AboutCategory[] = [
   },
 ];
 
-/** brochure p.02, the Introduction's pull-quote; `accent` is the part that gets the drawn underline. */
-export const ABOUT_QUOTE = {
-  /** the two lines of the quote, so the block shrinks to the wider one and centres exactly */
-  line1: "Strong structures start",
-  line2: "with the",
-  accent: "right chemistry.",
-  /** the signature under the quote */
-  source: "Shri Vignesh Chemical",
+/**
+ * brochure p.02, the Introduction's second paragraph, word for word: "Every product
+ * is backed by practical guidance on selection, dosage and application, so you get
+ * the right result on site." The three things it names are the ticked list.
+ */
+export const ABOUT_GUIDE = {
+  title: "Every product, backed by practical guidance.",
+  accent: "practical guidance",
+  text: "Every product is backed by practical guidance on selection, dosage and application, so you get the right result on site.",
+  listLabel: "Practical guidance on",
+  items: ["Selection", "Dosage", "Application"],
 } as const;
 
 /**
@@ -135,27 +140,64 @@ export const VISION = {
  */
 export const APPROACH = {
   label: "Our approach",
-  title: "How we think about the chemistry we make.",
+  title: "Four habits behind every product we make. Open each one to see what it means in practice.",
   principles: [
     {
       name: "Measured, not claimed",
-      tag: "Technical data sheets",
-      text: "Every grade comes with its figures: water reduction, slump retention, pH, solids and specific gravity, in a technical data sheet.",
+      short: "A data sheet with every grade.",
+      text: "Every grade comes with its figures, and technical data sheets are available for every product.",
+      sheet: ["Water reduction", "Slump retention", "pH", "Solids", "Specific gravity"],
     },
     {
       name: "Practical on site",
-      tag: "Selection and dosage",
-      text: "Guidance on selection, dosage and application, so you get the right result on site.",
+      short: "Guidance on selection, dosage and application.",
+      text: "Every product is backed by practical guidance on selection, dosage and application, so you get the right result on site.",
+    },
+    {
+      name: "Tailored to your mix",
+      short: "Grades blended to suit your mix, climate and site.",
+      text: "Grades can be combined or blended into a custom admixture, matched to your mix, climate and site. Compatible with blended cements, fly ash and silica fume.",
     },
     {
       name: "Made for the heat",
-      tag: "Tropical grades",
-      text: "Tropical anchor grades and resins with a longer working time in hot weather.",
+      short: "Tropical grades with longer working time.",
+      text: "Our tropical vinylester anchor resin gives a longer working time in hot weather.",
     },
-    {
-      name: "Working together",
-      tag: "One partner",
-      text: "Admixtures, waterproofing, grouts and anchors that work together across every stage, from mixing concrete to sealing the roof.",
-    },
+  ],
+} as const;
+
+/** the hero of the About page: the title, then the brochure's Introduction (p.02), both paragraphs word for word. */
+export const ABOUT_HERO = {
+  title: "About Us",
+  text: [
+    "Shri Vignesh Chemical supplies construction chemicals that help concrete perform better and structures last longer. Our range covers PCE admixtures, waterproofing systems, precision grouts and chemical anchors.",
+    "Every product is backed by practical guidance on selection, dosage and application, so you get the right result on site.",
+  ],
+} as const;
+
+/**
+ * What each of the mission's three pills opens, one line each, taken from the
+ * brochure's Our Product Range page: the PCE line, the waterproofing line and
+ * Technical Support. Nothing here the brochure does not say.
+ */
+export const MISSION_NOTES = [
+  "Water reducers, slump retainers and hybrid PCE grades for workable, high-durability concrete.",
+  "Coatings, membranes, integral admixtures, waterstops and sealants, basement to roof.",
+  "Help with product selection, dosage and application, with data sheets for every grade.",
+] as const;
+
+/**
+ * What we do. The subtitle and the intro are the brochure's "What We Do" page, in
+ * short; the three audiences are the ones it names (ready-mix plants, contractors
+ * and builders), each with a line drawn from the cover and the product range page.
+ */
+export const WHAT_WE_DO = {
+  title: "What we do",
+  subtitle: "Chemistry that suits your mix, climate and site.",
+  text: "We help ready-mix plants, contractors and builders choose the right products, with grades that can be combined or tailored to the job.",
+  who: [
+    { name: "Ready-mix plants", text: "Admixtures matched to your mix, from water reducers to slump retainers." },
+    { name: "Contractors", text: "Waterproofing, grouts and anchors chosen for the job in hand." },
+    { name: "Builders", text: "Chemistry for stronger, drier, longer-lasting structures." },
   ],
 } as const;

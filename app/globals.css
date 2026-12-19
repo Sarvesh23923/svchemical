@@ -1048,3 +1048,9 @@ html:not(.js) [data-col] {
 [data-tile][data-lit="true"] .tile-flood {
   clip-path: circle(150% at 100% 100%);
 }
+
+/* About, mission and vision: the flood eases in and out, matching the width change beside it */
+[data-tile][data-lit] .tile-flood {
+  transition-duration: 1000ms;
+  transition-timing-function: cubic-bezier(0.45, 0, 0.2, 1);
+}
