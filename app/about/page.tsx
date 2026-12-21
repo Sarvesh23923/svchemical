@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { HeroBackdrop } from "@/components/hero/HeroBackdrop";
 import { AboutIntro } from "@/components/about/AboutIntro";
 import { MissionVision } from "@/components/about/MissionVision";
+import { WhatWeDo } from "@/components/about/WhatWeDo";
 import { OurApproach } from "@/components/about/OurApproach";
 
 export const metadata: Metadata = {
@@ -17,6 +18,7 @@ export default function AboutPage() {
       <main id="main">
         <AboutIntro />
         <MissionVision />
+        <WhatWeDo />
         <OurApproach />
       </main>
     </div>

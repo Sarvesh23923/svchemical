@@ -4,171 +4,439 @@ import { useRef, useState, type ReactNode } from "react";
 import { APPROACH } from "@/content/about";
 import { gsap, useGSAP, MOTION_OK } from "@/lib/gsap";
 
-const pad = (n: number) => String(n).padStart(2, "0");
+const INK = "var(--color-ink)";
+const TEAL = "var(--color-teal)";
+const MIST = "#cfeae3";
+const MUTE = "#7f97a8";
+const MONO = "var(--font-mono, 'IBM Plex Mono', ui-monospace, monospace)";
 
-const ico = { viewBox: "0 0 32 32", fill: "none", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round", strokeLinejoin: "round", className: "size-8" } as const;
+const line = {
+  fill: "none",
+  stroke: INK,
+  strokeWidth: 1.6,
+  strokeLinejoin: "round",
+  strokeLinecap: "round",
+} as const;
+const mini = {
+  width: 24,
+  height: 24,
+  viewBox: "0 0 24 24",
+  fill: "none",
+  stroke: "#3bb5a5",
+  strokeWidth: 1.7,
+  strokeLinecap: "round",
+  strokeLinejoin: "round",
+} as const;
 
-/** One line drawing per principle, in the same hairline style as the rest of the site. */
-const ICONS: readonly ReactNode[] = [
-  // measured: a ruler with ticks
-  <svg key="m" {...ico} aria-hidden="true">
-    <rect x="3" y="11" width="26" height="10" rx="1.5" />
-    <path d="M8 11v4M13 11v6M18 11v4M23 11v6" />
+/** the small icon each folded panel carries */
+const MINI: readonly ReactNode[] = [
+  <svg key="0" {...mini} aria-hidden="true">
+    <path d="M7 3h7l5 5v13H7z" />
+    <path d="M14 3v5h5M10 13h6M10 17h6" />
   </svg>,
-  // practical on site: a hard hat
-  <svg key="p" {...ico} aria-hidden="true">
-    <path d="M5 22a11 11 0 0 1 22 0Z" />
-    <path d="M3 22h26M16 11V7M12 12.5V9M20 12.5V9" />
+  <svg key="1" {...mini} aria-hidden="true">
+    <path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2h11.4A1.5 1.5 0 0 0 19 19l-5-10V3" />
   </svg>,
-  // made for the heat: a sun
-  <svg key="h" {...ico} aria-hidden="true">
-    <circle cx="16" cy="16" r="5.5" />
-    <path d="M16 3v3M16 26v3M3 16h3M26 16h3M6.8 6.8l2.1 2.1M23.1 23.1l2.1 2.1M25.2 6.8l-2.1 2.1M8.9 23.1l-2.1 2.1" />
+  <svg key="2" {...mini} aria-hidden="true">
+    <path d="M4 6h4v6H4zM10 6h4v6h-4zM16 6h4v6h-4z" />
+    <path d="M6 12v3h12v-3M12 15v5" />
   </svg>,
-  // working together: two linked rings
-  <svg key="w" {...ico} aria-hidden="true">
-    <circle cx="12" cy="16" r="7" />
-    <circle cx="20" cy="16" r="7" />
+  <svg key="3" {...mini} aria-hidden="true">
+    <circle cx="12" cy="12" r="4" />
+    <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
   </svg>,
 ];
 
-/** A dashed, gently waving link from one step to the next; it alternates up and down, and turns solid once reached. */
-function Link({ up, done }: { up: boolean; done: boolean }) {
+const Tick = () => (
+  <svg
+    aria-hidden="true"
+    width="16"
+    height="16"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke={TEAL}
+    strokeWidth="2.4"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M5 12l5 5 9-10" />
+  </svg>
+);
+
+/** the open panel's picture: panel 1 is the data sheet itself, the others a drawing */
+function Picture({ i, sheet }: { i: number; sheet?: readonly string[] }) {
+  if (i === 0 && sheet) {
+    return (
+      <div className="min-w-0 flex-[1_1_17rem] -rotate-[1.5deg] rounded-[6px] border border-[#b9d6d1] border-t-4 border-t-teal bg-white px-5 py-5 shadow-[0_16px_32px_-20px_rgb(11_42_74/0.35)]">
+        <p className="mb-2.5 text-[1rem] font-semibold text-ink">
+          Every data sheet lists
+        </p>
+        <ul className="font-mono text-[0.875rem]">
+          {sheet.map((t) => (
+            <li
+              key={t}
+              className="flex items-center gap-2.5 border-b border-[#e6efed] py-2 last:border-b-0"
+            >
+              <Tick />
+              {t}
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+  }
   return (
     <svg
-      data-link
       aria-hidden="true"
-      viewBox="0 0 200 40"
-      preserveAspectRatio="none"
-      className={`pointer-events-none absolute top-[2.25rem] left-[calc(50%+3.75rem)] hidden h-8 w-[calc(100%-7.5rem)] transition-colors duration-500 lg:block ${done ? "text-teal" : "text-teal-deep/45"}`}
+      viewBox="0 0 320 260"
+      className="h-auto max-w-[27rem] min-w-0 flex-[1_1_17rem]"
     >
-      <path
-        d={up ? "M2 28 C60 4 120 4 198 22" : "M2 14 C60 38 120 38 198 18"}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeDasharray={done ? undefined : "5 6"}
-        strokeLinecap="round"
-        vectorEffect="non-scaling-stroke"
-      />
+      <rect width="320" height="260" fill="url(#ap-bp)" rx="12" />
+      {i === 1 && (
+        <>
+          <g {...line}>
+            <path d="M24 222 H296" />
+            {/* wall: block courses, the right half plastered with a fresh coat */}
+            <path d="M176 222 V84 H292 V222" fill="#fbfdfc" />
+            <path
+              d="M176 116 H292 M176 148 H292 M176 180 H292"
+              strokeWidth="1"
+            />
+            <path
+              d="M206 84 V116 M246 116 V148 M206 148 V180 M246 180 V222 M276 84 V116"
+              strokeWidth="1"
+            />
+            <path d="M176 84 H232 V222 H176 Z" fill="none" />
+            <path
+              d="M232 84 H292 V222 H232 Z"
+              fill={TEAL}
+              stroke="none"
+              opacity="0.88"
+            />
+            <path d="M232 84 V222" stroke={INK} strokeWidth="2" />
+            {/* pail with a measuring band */}
+            <path d="M34 128 H112 L104 222 H42 Z" fill="#fbfdfc" />
+            <path d="M31 128 H115" strokeWidth="2.4" />
+            <path d="M38 150 H108 L106 176 H40 Z" fill={MIST} />
+            <path d="M52 188 h12 M52 200 h8 M52 212 h12" strokeWidth="1" />
+            <path d="M40 128 C40 88 106 88 106 128" />
+            {/* trowel */}
+            <g transform="rotate(-24 150 188)">
+              <path
+                d="M126 176 L174 176 L186 188 L174 200 L126 200 Z"
+                fill={MIST}
+              />
+              <path d="M126 188 H108" strokeWidth="5" />
+              <path d="M108 188 H92" strokeWidth="8" stroke={TEAL} />
+            </g>
+          </g>
+          <text x="40" y="74" fontFamily={MONO} fontSize="11" fill={INK}>
+            mix on site
+          </text>
+          <text x="236" y="70" fontFamily={MONO} fontSize="11" fill={INK}>
+            apply
+          </text>
+        </>
+      )}
+      {i === 2 && (
+        <>
+          <g {...line}>
+            <g fill="#fbfdfc">
+              <path d="M28 40 H76 V100 H28 Z" />
+              <path d="M60 40 V30 H72 V40 M34 40 Q34 30 44 30 H52" />
+              <path d="M130 40 H178 V100 H130 Z" />
+              <path d="M162 40 V30 H174 V40 M136 40 Q136 30 146 30 H154" />
+              <path d="M232 40 H280 V100 H232 Z" />
+              <path d="M264 40 V30 H276 V40 M238 40 Q238 30 248 30 H256" />
+            </g>
+            <rect
+              x="29"
+              y="70"
+              width="46"
+              height="29"
+              fill={MIST}
+              stroke="none"
+            />
+            <rect
+              x="131"
+              y="60"
+              width="46"
+              height="39"
+              fill={TEAL}
+              stroke="none"
+            />
+            <rect
+              x="233"
+              y="80"
+              width="46"
+              height="19"
+              fill={INK}
+              stroke="none"
+            />
+            <path
+              d="M52 100 V130 H154 M154 100 V150 M256 100 V130 H154"
+              strokeWidth="2"
+            />
+            <circle cx="154" cy="130" r="5" fill="#fbfdfc" />
+            <path
+              d="M112 150 H196 V226 Q196 238 184 238 H124 Q112 238 112 226 Z"
+              fill="#fbfdfc"
+            />
+            <rect
+              x="113"
+              y="186"
+              width="82"
+              height="51"
+              fill={TEAL}
+              stroke="none"
+              opacity="0.9"
+            />
+            <path d="M154 150 V200 M140 200 H168" strokeWidth="2" />
+            <path
+              d="M208 176 L230 176 M208 196 H222"
+              stroke={MUTE}
+              strokeWidth="1"
+            />
+          </g>
+          <text x="210" y="216" fontFamily={MONO} fontSize="11" fill={INK}>
+            your blend
+          </text>
+        </>
+      )}
+      {i === 3 && (
+        <>
+          <g
+            fill="none"
+            stroke="#c99a2e"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+          >
+            <circle cx="270" cy="50" r="18" fill="#fbeec9" />
+            <path d="M270 22 V26 M270 74 V78 M242 50 H246 M294 50 H298 M250 30 L253 33 M287 67 L290 70 M250 70 L253 67 M287 33 L290 30" />
+          </g>
+          <g {...line}>
+            <rect x="190" y="100" width="110" height="140" fill={MIST} />
+            <rect
+              x="190"
+              y="100"
+              width="110"
+              height="140"
+              fill="url(#ap-grain)"
+              stroke="none"
+            />
+            <path d="M190 100 V240" strokeWidth="2.2" />
+            <path
+              d="M190 162 H262 M190 178 H262 M262 162 V178"
+              fill="#fbfdfc"
+            />
+            <rect
+              x="191"
+              y="163"
+              width="66"
+              height="14"
+              fill="#e9d6a8"
+              stroke="none"
+            />
+            <path d="M30 154 H150 V186 H30 Z" fill="#fbfdfc" />
+            <path d="M150 162 H186 L194 168 L186 176 H150" fill={TEAL} />
+            <path d="M30 186 L46 230 H60 L48 186" fill="#fbfdfc" />
+            <path d="M60 186 Q66 206 58 220" strokeWidth="2.4" />
+            <path d="M20 170 H30 M14 160 V180" />
+            <path d="M44 154 V186 M90 154 V186" stroke={MUTE} strokeWidth="1" />
+          </g>
+          <text x="196" y="96" fontFamily={MONO} fontSize="11" fill={INK}>
+            drilled hole · resin
+          </text>
+        </>
+      )}
     </svg>
   );
 }
 
 /**
- * About, section 3: our approach as four steps along a line, each a round node
- * with its drawing, a number tag and a dashed link to the next, the title, a line
- * of text and a tag beneath. The step in focus (hover, keyboard or tap) rings up
- * with a soft glow, the steps before it get a teal ring and the links to it turn
- * solid. Stacks as a list on small screens.
+ * About, the last section, from the design canvas: four panels in a row, one open
+ * at a time. The open one is wide, on white with a teal top edge, and shows a
+ * picture and the brochure's line; the others fold to teal-mist with a small icon
+ * and a short line. Pick a panel (or its + mark) to open it, pick it again to
+ * close it. On small screens the panels stack.
  */
 export function OurApproach() {
   const ref = useRef<HTMLElement>(null);
-  const [active, setActive] = useState(0);
+  const [open, setOpen] = useState(0);
 
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
       mm.add(MOTION_OK, () => {
         const q = gsap.utils.selector(ref);
-        // position and the links only, so no text is ever hidden
+        // position only, so no text is ever hidden
         gsap.from(q("[data-head] > *"), {
           y: 24,
           duration: 1,
           ease: "expo.out",
           stagger: 0.08,
           clearProps: "transform",
-          scrollTrigger: { trigger: q("[data-head]")[0], start: "top 85%", once: true },
+          scrollTrigger: {
+            trigger: q("[data-head]")[0],
+            start: "top 85%",
+            once: true,
+          },
         });
-        const tl = gsap.timeline({ scrollTrigger: { trigger: q("[data-step]")[0], start: "top 88%", once: true } });
-        tl.from(q("[data-step]"), { y: 32, duration: 1, ease: "expo.out", stagger: 0.12, clearProps: "transform" }).from(
-          q("[data-link]"),
-          { opacity: 0, duration: 0.9, ease: "power2.out", stagger: 0.12 },
-          0.5,
-        );
+        gsap.from(q("[data-panel]"), {
+          y: 32,
+          duration: 1,
+          ease: "expo.out",
+          stagger: 0.08,
+          clearProps: "transform",
+          scrollTrigger: {
+            trigger: q("[data-panel]")[0],
+            start: "top 90%",
+            once: true,
+          },
+        });
       });
     },
     { scope: ref },
   );
 
   return (
-    <section ref={ref} aria-labelledby="approach-title" className="relative border-t border-ink/8 bg-paper">
+    <section
+      ref={ref}
+      aria-labelledby="approach-title"
+      className="relative bg-paper"
+    >
+      <style>{`
+        @keyframes ap-rise{from{opacity:0;transform:translateY(18px)}}
+        @keyframes ap-flow{to{stroke-dashoffset:-28}}
+        .ap-in{animation:ap-rise 0.8s cubic-bezier(0.16,1,0.3,1) both}
+        .ap-flow{animation:ap-flow 1.2s linear infinite}
+        @media (prefers-reduced-motion: reduce){.ap-in,.ap-flow{animation:none}}
+      `}</style>
+      <svg aria-hidden="true" width="0" height="0" className="absolute">
+        <defs>
+          <pattern
+            id="ap-bp"
+            width="16"
+            height="16"
+            patternUnits="userSpaceOnUse"
+          >
+            <rect width="16" height="16" fill="#fbfdfc" />
+            <path
+              d="M16 0 H0 V16"
+              fill="none"
+              stroke="#e1edea"
+              strokeWidth="0.8"
+            />
+          </pattern>
+          <pattern
+            id="ap-grain"
+            width="14"
+            height="14"
+            patternUnits="userSpaceOnUse"
+          >
+            <circle cx="3" cy="4" r="1.3" fill="#a9b9b6" />
+            <circle cx="10" cy="10" r="0.9" fill="#a9b9b6" />
+          </pattern>
+        </defs>
+      </svg>
+
       <div className="mx-auto w-full max-w-[84rem] px-5 py-20 sm:px-8 sm:py-24 lg:py-28 3xl:max-w-[100rem]">
-        <header data-head className="mx-auto flex max-w-[44rem] flex-col items-center text-center">
+        <header
+          data-head
+          className="mx-auto flex max-w-[44rem] flex-col items-center text-center"
+        >
           <h2
             id="approach-title"
-            className="text-[clamp(3rem,1.6rem+4.4vw,5.5rem)] leading-[0.92] font-extrabold tracking-[-0.04em] text-balance text-ink [font-stretch:112%]"
+            className="text-[clamp(2.5rem,1.5rem+3.2vw,4.5rem)] leading-[0.95] font-extrabold tracking-[-0.04em] text-ink [font-stretch:112%]"
           >
             {APPROACH.label}
           </h2>
-          <p className="mt-6 max-w-[34rem] text-[1.1875rem] leading-relaxed text-balance text-ink-soft sm:text-[1.25rem]">
+          <span
+            aria-hidden="true"
+            className="mt-6 h-1 w-16 rounded-full bg-teal"
+          />
+          <p className="mt-6 max-w-[34em] text-[1.1875rem] leading-relaxed text-ink-soft">
             {APPROACH.title}
           </p>
         </header>
 
-        <ol className="mt-14 grid gap-x-6 gap-y-12 sm:mt-16 sm:grid-cols-2 lg:grid-cols-4">
-          {APPROACH.principles.map((p, i) => (
-            <li
-              key={p.name}
-              data-step
-              className="relative flex flex-col items-center text-center"
-              onPointerEnter={(e) => e.pointerType === "mouse" && setActive(i)}
-            >
-              <button
-                type="button"
-                onClick={() => setActive(i)}
-                onFocus={() => setActive(i)}
-                aria-current={active === i ? "step" : undefined}
-                className="flex min-h-11 cursor-pointer flex-col items-center rounded-2xl text-center focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-teal"
+        <div
+          className={`mt-14 flex flex-col gap-3 sm:mt-16 lg:flex-row ${open >= 0 ? "lg:min-h-[27.5rem]" : ""}`}
+        >
+          {APPROACH.principles.map((p, i) => {
+            const on = open === i;
+            return (
+              <div
+                key={p.name}
+                data-panel
+                className={`flex min-w-0 flex-col rounded-2xl border transition-[flex-grow,background-color,box-shadow] duration-[600ms] ease-(--ease-out-expo) ${
+                  on
+                    ? "border-[#b9d6d1] border-t-[3px] border-t-teal bg-white shadow-[0_26px_44px_-30px_rgb(11_42_74/0.45)] lg:flex-[4_1_32rem]"
+                    : "border-transparent border-t-[3px] border-t-transparent bg-[#cfe9e4] hover:bg-[#c3e3dc] lg:flex-[1_1_12rem]"
+                }`}
               >
-                {/* the node: a dotted outer ring, a disc, the drawing. The active one fills deep teal, the ones before it get a teal ring */}
-                <span className="relative grid size-24 place-items-center rounded-full border border-dashed border-ink/25 sm:size-26">
+                <button
+                  type="button"
+                  aria-expanded={on}
+                  aria-controls={`ap-${i}`}
+                  onClick={() => setOpen(on ? -1 : i)}
+                  className="group/head flex min-h-11 w-full cursor-pointer items-start justify-between gap-4 p-6 text-left text-ink focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-teal"
+                >
+                  <span className="flex flex-col gap-2">
+                    <span
+                      aria-hidden="true"
+                      className={`text-[0.8125rem] font-bold tracking-[0.18em] ${on ? "text-teal-deep" : "text-ink/55"}`}
+                    >
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <span className="text-[1.375rem] leading-tight font-bold tracking-[-0.01em]">
+                      {p.name}
+                    </span>
+                  </span>
                   <span
                     aria-hidden="true"
-                    className={`absolute -inset-5 rounded-full bg-teal-mist blur-2xl transition-opacity duration-700 ${active === i ? "opacity-90" : "opacity-0"}`}
-                  />
-                  <span
-                    aria-hidden="true"
-                    className={`absolute inset-0 rounded-full border border-teal transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${active === i ? "scale-[1.14] opacity-100" : "scale-100 opacity-0"}`}
-                  />
-                  <span
-                    className={`relative grid size-[76%] place-items-center rounded-full transition-[background-color,color,scale,box-shadow] duration-500 ${
-                      i === active
-                        ? "scale-105 bg-teal-deep text-paper shadow-[0_20px_36px_-16px_rgb(14_116_105/0.55)]"
-                        : i < active
-                          ? "bg-teal-mist text-teal-deep ring-2 ring-teal/40"
-                          : "bg-teal-mist text-teal-deep"
+                    className={`inline-flex size-8 flex-none items-center justify-center rounded-full border text-[1.25rem] leading-none transition-[background-color,color,border-color] duration-200 group-hover/head:border-teal group-hover/head:bg-teal group-hover/head:text-white ${
+                      on
+                        ? "border-teal bg-teal text-white"
+                        : "border-[#9fb8c4] text-ink"
                     }`}
                   >
-                    {ICONS[i]}
+                    {on ? "−" : "+"}
                   </span>
-                  <span
-                    aria-hidden="true"
-                    className="absolute -top-1 -left-1 grid size-7 place-items-center rounded-full bg-ink font-mono text-[0.7rem] text-paper tabular-nums"
+                </button>
+
+                {on ? (
+                  <div
+                    id={`ap-${i}`}
+                    className="ap-in flex flex-1 flex-wrap items-center gap-8 px-7 pb-9"
                   >
-                    {pad(i + 1)}
-                  </span>
-                </span>
-                <span
-                  className={`mt-6 text-[1.25rem] leading-snug font-bold tracking-[-0.01em] transition-colors duration-300 ${active === i ? "text-teal-deep" : "text-ink"}`}
-                >
-                  {p.name}
-                </span>
-              </button>
-              {i < APPROACH.principles.length - 1 && <Link up={i % 2 === 0} done={i < active} />}
-              <p
-                className={`mt-3 max-w-[19rem] text-[1rem] leading-relaxed transition-colors duration-300 ${active === i ? "text-ink" : "text-ink-soft"}`}
-              >
-                {p.text}
-              </p>
-              <p
-                className={`mt-4 rounded-full border px-3.5 py-1.5 text-[0.8rem] font-medium transition-colors duration-500 ${active === i ? "border-teal-deep bg-teal-deep text-paper" : "border-ink/20 text-ink-soft"}`}
-              >
-                {p.tag}
-              </p>
-            </li>
-          ))}
-        </ol>
+                    <Picture i={i} sheet={"sheet" in p ? p.sheet : undefined} />
+                    <div className="flex min-w-0 flex-[1_1_15rem] flex-col gap-5">
+                      <p className="text-[1.1875rem] leading-relaxed text-ink">
+                        {p.text}
+                      </p>
+                      <p className="border-l-[3px] border-teal bg-[#eaf5f2] py-3 pr-4 pl-4 text-[1rem] leading-snug font-medium text-teal-deep">
+                        {p.short}
+                      </p>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="mt-auto hidden flex-col gap-4 px-6 pt-4 pb-7 lg:flex">
+                    <span
+                      aria-hidden="true"
+                      className="inline-flex size-12 items-center justify-center rounded-xl bg-ink"
+                    >
+                      {MINI[i]}
+                    </span>
+                    <p className="text-[0.9375rem] leading-snug text-ink-soft">
+                      {p.short}
+                    </p>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
       </div>
     </section>
   );
