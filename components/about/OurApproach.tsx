@@ -262,7 +262,8 @@ function Picture({ i, sheet }: { i: number; sheet?: readonly string[] }) {
  */
 export function OurApproach() {
   const ref = useRef<HTMLElement>(null);
-  const [open, setOpen] = useState(0);
+  const [open, setOpen] = useState(-1);
+  const hovered = useRef(false);
 
   useGSAP(
     () => {
@@ -359,9 +360,9 @@ export function OurApproach() {
             {APPROACH.title}
           </p>
         </header>
-
         <div
-          className={`mt-14 flex flex-col gap-3 sm:mt-16 lg:flex-row ${open >= 0 ? "lg:min-h-[27.5rem]" : ""}`}
+          onPointerLeave={(e) => e.pointerType === "mouse" && setOpen(-1)}
+          className="mt-14 flex flex-col gap-3 sm:mt-16 lg:h-[38rem] lg:flex-row"
         >
           {APPROACH.principles.map((p, i) => {
             const on = open === i;
@@ -369,17 +370,22 @@ export function OurApproach() {
               <div
                 key={p.name}
                 data-panel
-                className={`flex min-w-0 flex-col rounded-2xl border transition-[flex-grow,background-color,box-shadow] duration-[600ms] ease-(--ease-out-expo) ${
+                onPointerEnter={(e) => e.pointerType === "mouse" && setOpen(i)}
+                className={`flex min-w-0 flex-col rounded-2xl border transition-[background-color,box-shadow] duration-500 ease-(--ease-out-expo) lg:flex-[1_1_0%] ${
                   on
-                    ? "border-[#b9d6d1] border-t-[3px] border-t-teal bg-white shadow-[0_26px_44px_-30px_rgb(11_42_74/0.45)] lg:flex-[4_1_32rem]"
-                    : "border-transparent border-t-[3px] border-t-transparent bg-[#cfe9e4] hover:bg-[#c3e3dc] lg:flex-[1_1_12rem]"
+                    ? "border-[#b9d6d1] border-t-[3px] border-t-teal bg-white shadow-[0_26px_44px_-30px_rgb(11_42_74/0.45)]"
+                    : "border-transparent border-t-[3px] border-t-transparent bg-[#cfe9e4] hover:bg-[#c3e3dc]"
                 }`}
               >
                 <button
                   type="button"
                   aria-expanded={on}
                   aria-controls={`ap-${i}`}
-                  onClick={() => setOpen(on ? -1 : i)}
+                  onPointerDown={(e) => {
+                    hovered.current = e.pointerType === "mouse";
+                  }}
+                  onClick={() => setOpen(on && !hovered.current ? -1 : i)}
+                  onFocus={() => setOpen(i)}
                   className="group/head flex min-h-11 w-full cursor-pointer items-start justify-between gap-4 p-6 text-left text-ink focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-teal"
                 >
                   <span className="flex flex-col gap-2">
@@ -408,11 +414,11 @@ export function OurApproach() {
                 {on ? (
                   <div
                     id={`ap-${i}`}
-                    className="ap-in flex flex-1 flex-wrap items-center gap-8 px-7 pb-9"
+                    className="ap-in flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-6 pb-7 [&>*]:flex-none [&>div]:w-full [&>svg]:w-full [&>svg]:max-w-none"
                   >
                     <Picture i={i} sheet={"sheet" in p ? p.sheet : undefined} />
-                    <div className="flex min-w-0 flex-[1_1_15rem] flex-col gap-5">
-                      <p className="text-[1.1875rem] leading-relaxed text-ink">
+                    <div className="flex min-w-0 flex-col gap-5">
+                      <p className="text-[1.0625rem] leading-relaxed text-ink">
                         {p.text}
                       </p>
                       <p className="border-l-[3px] border-teal bg-[#eaf5f2] py-3 pr-4 pl-4 text-[1rem] leading-snug font-medium text-teal-deep">
@@ -421,22 +427,31 @@ export function OurApproach() {
                     </div>
                   </div>
                 ) : (
-                  <div className="mt-auto hidden flex-col gap-4 px-6 pt-4 pb-7 lg:flex">
-                    <span
+                  <>
+                    <div
                       aria-hidden="true"
-                      className="inline-flex size-12 items-center justify-center rounded-xl bg-ink"
+                      className="relative hidden flex-1 items-center justify-center lg:flex"
                     >
-                      {MINI[i]}
-                    </span>
-                    <p className="text-[0.9375rem] leading-snug text-ink-soft">
-                      {p.short}
-                    </p>
-                  </div>
+                      <span className="absolute size-64 rounded-full border border-[#b9d6d1]/70" />
+                      <span className="absolute size-44 rounded-full border border-[#a9cfc7]" />
+                      <span className="relative inline-flex size-24 items-center justify-center rounded-3xl bg-ink shadow-[0_18px_32px_-18px_rgb(11_42_74/0.6)] transition-transform duration-500 ease-(--ease-out-expo) [&_svg]:size-11">
+                        {MINI[i]}
+                      </span>
+                    </div>
+                    <div className="mt-auto hidden px-6 pb-7 lg:block">
+                      <p className="border-t border-[#a9cfc7] pt-4 text-[1rem] leading-snug font-medium text-ink">
+                        {p.short}
+                      </p>
+                      <p className="mt-2 text-[0.8125rem] font-semibold tracking-[0.12em] text-teal-deep uppercase">
+                        Hover to explore
+                      </p>
+                    </div>
+                  </>
                 )}
               </div>
             );
           })}
-        </div>
+        </div>{" "}
       </div>
     </section>
   );
